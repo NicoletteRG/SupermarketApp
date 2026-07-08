@@ -38,13 +38,11 @@ app.get('/', (req, res) => {
     connection.query(sql, (error, results) => {
 
         if (error) {
-            console.error(error);
-            return res.send('Error retrieving products');
+            console.error('Database query error:', error.message);
+            return res.send('Error Retrieving products');
         }
 
-        res.render('index', {
-            products: results
-        });
+        res.render('index', { products: results });
 
     });
 
@@ -62,16 +60,20 @@ app.get('/product/:id', (req, res) => {
     connection.query(sql, [productId], (error, results) => {
 
         if (error) {
-            console.error(error);
-            return res.send('Error retrieving product');
+            console.error('Database query error:', error.message);
+            return res.send('Error Retrieving product by ID');
         }
 
         if (results.length > 0) {
+
             res.render('product', {
                 product: results[0]
             });
+
         } else {
+
             res.send('Product not found');
+
         }
 
     });
@@ -94,19 +96,108 @@ app.post('/addProduct', (req, res) => {
 
     const { name, quantity, price, image } = req.body;
 
-    const sql = `
-        INSERT INTO products (productName, quantity, price, image)
-        VALUES (?, ?, ?, ?)
-    `;
+    const sql = 'INSERT INTO products (productName, quantity, price, image) VALUES (?, ?, ?, ?)';
 
     connection.query(sql, [name, quantity, price, image], (error, results) => {
 
         if (error) {
-            console.error(error);
+
+            console.error("Error adding product:", error);
             return res.send('Error adding product');
+
+        } else {
+
+            res.redirect('/');
+
         }
 
-        res.redirect('/');
+    });
+
+});
+
+// ==========================
+// Display Edit Product Page
+// ==========================
+app.get('/editProduct/:id', (req, res) => {
+
+    const productId = req.params.id;
+
+    const sql = 'SELECT * FROM products WHERE productId = ?';
+
+    connection.query(sql, [productId], (error, results) => {
+
+        if (error) {
+
+            console.error('Database query error:', error.message);
+            return res.send('Error retrieving product by ID');
+
+        }
+
+        if (results.length > 0) {
+
+            res.render('editProduct', {
+                product: results[0]
+            });
+
+        } else {
+
+            res.send('Product not found');
+
+        }
+
+    });
+
+});
+
+// ==========================
+// Update Product
+// ==========================
+app.post('/editProduct/:id', (req, res) => {
+
+    const productId = req.params.id;
+
+    const { name, quantity, price } = req.body;
+
+    const sql = 'UPDATE products SET productName = ?, quantity = ?, price = ? WHERE productId = ?';
+
+    connection.query(sql, [name, quantity, price, productId], (error, results) => {
+
+        if (error) {
+
+            console.error("Error updating product:", error);
+            return res.send('Error updating product');
+
+        } else {
+
+            res.redirect('/');
+
+        }
+
+    });
+
+});
+
+// ==========================
+// Delete Product
+// ==========================
+app.get('/deleteProduct/:id', (req, res) => {
+
+    const productId = req.params.id;
+
+    const sql = 'DELETE FROM products WHERE productId = ?';
+
+    connection.query(sql, [productId], (error, results) => {
+
+        if (error) {
+
+            console.error("Error deleting product:", error);
+            return res.send('Error deleting product');
+
+        } else {
+
+            res.redirect('/');
+
+        }
 
     });
 
@@ -115,8 +206,10 @@ app.post('/addProduct', (req, res) => {
 // ==========================
 // Start Server
 // ==========================
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+
+    console.log(`Server running at http://localhost:${PORT}`);
+
 });
